@@ -1,0 +1,47 @@
+baseURL = "https://Iheaanyi.github.io/roout/"
+locale = "en-us"
+title = "Systems & Infrastructure Notes"
+theme = "PaperMod"
+
+[params]
+  description = "Practical notes on systems administration, infrastructure engineering, Linux, networking and automation."
+  author = "Your Name"
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowToc = true
+  TocOpen = false
+  ShowWordCount = true
+
+[menu]
+  [[menu.main]]
+    name = "Home"
+    url = "/"
+    weight = 1
+
+  [[menu.main]]
+    name = "Posts"
+    url = "/posts/"
+    weight = 2
+
+  [[menu.main]]
+    name = "About"
+    url = "/about/"
+    weight = 3
+
+[markup]
+  [markup.highlight]
+    style = "github"
+    lineNos = true
+enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 10
+
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'
