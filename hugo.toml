@@ -2,10 +2,11 @@ baseURL = "https://Iheaanyi.github.io/roout/"
 locale = "en-us"
 title = "Systems & Infrastructure Notes"
 theme = "PaperMod"
+enableRobotsTXT = true
 
 [params]
   description = "Practical notes on systems administration, infrastructure engineering, Linux, networking and automation."
-  author = "Your Name"
+  author = "iheaanyi"
   defaultTheme = "auto"
   ShowReadingTime = true
   ShowShareButtons = false
@@ -36,7 +37,7 @@ theme = "PaperMod"
   [markup.highlight]
     style = "github"
     lineNos = true
-enableRobotsTXT = true
+
 
 [pagination]
   pagerSize = 10
