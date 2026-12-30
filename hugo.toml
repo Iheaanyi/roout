@@ -1,6 +1,6 @@
 baseURL = "https://Iheaanyi.github.io/roout/"
 locale = "en-us"
-title = "Systems & Infrastructure Notes"
+title = "Roout"
 theme = "PaperMod"
 enableRobotsTXT = true
 
