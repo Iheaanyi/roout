@@ -10,6 +10,8 @@ Currently serving as a **Systems Administrator at Lagos Business School (Pan-Atl
 
 I hold certifications in **Azure Administration (AZ-104)**, **Kubernetes and Cloud Native (KCNA)** and **Oracle Cloud Infrastructure (OCI)**, and I am actively expanding my cloud operations skillset toward **AWS CloudOps**.
 
+---
+
 **Core Stack:**
 * **Systems & Identity:** Windows Server, Ubuntu/Debian Linux, Active Directory, Entra ID, GPO, M365
 * **Virtualisation & Containers:** VMware vSphere/ESXi, Hyper-V, Proxmox VE, Docker, Docker Compose
@@ -31,6 +33,8 @@ in areas including:
 
 I use this space to document technical projects, share
 lessons learned and explore infrastructure engineering.
+
+---
 
 ## Contact
 
