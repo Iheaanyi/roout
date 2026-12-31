@@ -6,7 +6,7 @@ enableRobotsTXT = true
 
 [params]
   description = "Practical notes on systems administration, infrastructure engineering, Linux, networking and automation."
-  author = "Anyi"
+  author = 
   defaultTheme = "auto"
   ShowReadingTime = true
   ShowShareButtons = false
@@ -20,9 +20,7 @@ enableRobotsTXT = true
   Title = "Practical Notes on Systems & Infrastructure"
   Content = """
   Welcome to Systems & Infrastructure Notes.
-
   This is a collection of practical notes, lessons, experiments, and projects covering Linux, systems administration, infrastructure engineering, networking, virtualization, monitoring, and automation.
-
   The goal is simple: learn by doing, document the process, and share what works.
   """
 
