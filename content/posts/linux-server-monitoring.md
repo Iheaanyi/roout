@@ -1,7 +1,7 @@
 +++
 title = "Understanding Linux Server Monitoring with Zabbix"
 date = "2026-12-29"
-draft = true
+draft = false
 tags = ["Linux", "Monitoring", "Zabbix"]
 categories = ["Infrastructure"]
 description = "My practical exploration of Linux server monitoring."
