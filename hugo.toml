@@ -6,7 +6,7 @@ enableRobotsTXT = true
 
 [params]
   description = "Practical notes on systems administration, infrastructure engineering, Linux, networking and automation."
-  author = 
+  author = "Anyi"
   defaultTheme = "auto"
   ShowReadingTime = true
   ShowShareButtons = false
@@ -15,10 +15,9 @@ enableRobotsTXT = true
   ShowCodeCopyButtons = true
   ShowToc = true
   TocOpen = false
-  
+
 [params.homeInfoParams]
   Title = "Practical Notes on Systems & Infrastructure"
-
   Content = """
   Welcome to Systems & Infrastructure Notes.
 
@@ -26,7 +25,6 @@ enableRobotsTXT = true
 
   The goal is simple: learn by doing, document the process, and share what works.
   """
-  
 
 [menu]
   [[menu.main]]
@@ -49,10 +47,8 @@ enableRobotsTXT = true
     style = "github"
     lineNos = true
 
-
 [pagination]
   pagerSize = 10
-
 
 [caches]
   [caches.images]
