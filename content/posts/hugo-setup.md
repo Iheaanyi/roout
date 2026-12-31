@@ -1,5 +1,5 @@
 +++
-title = "Building a Blog with Hugo and PaperMod:"
+title = "Building a Blog with Hugo and PaperMod"
 date = "2026-12-31"
 draft = false
 tags = ["blog", "hugo", "PaperMod", "gitpages"]
@@ -8,7 +8,9 @@ description = "Building a Blog with Hugo and PaperMod: From Local Setup to GitHu
 +++
 
 
-# Building a Blog with Hugo and PaperMod: From Local Setup to GitHub Pages
+# Building a Blog with Hugo and PaperMod
+### From Local Setup to GitHub Pages
+
 
 If you've ever considered starting a blog, you've probably come across platforms such as WordPress, Medium or Substack. They make publishing relatively straightforward, but they also come with varying degrees of platform dependency and limitations.
 
@@ -551,4 +553,602 @@ Save the file.
 
 When Hugo builds your website, it generates the finished website inside a directory called `public/`.
 
-This directory
+This directory contains the HTML, CSS, JavaScript, images and other files required to serve the website.
+
+We don't need to commit these generated files to our source repository because GitHub Actions will generate them during deployment.
+
+We want GitHub to store our source files, not unnecessary copies of generated output.
+
+If you have already committed files from `public/`, you may need to remove them from Git's tracking:
+
+```bash
+git rm -r --cached public/
+```
+
+Only run that command if `public/` is already tracked by Git.
+
+### Check the project structure
+
+Your project should now look approximately like this:
+
+```text
+roout/
+├── archetypes/
+├── assets/
+├── content/
+│   └── posts/
+│       └── my-first-post.md
+├── data/
+├── layouts/
+├── static/
+├── themes/
+│   └── PaperMod/
+├── .gitignore
+├── .gitmodules
+└── hugo.toml
+```
+
+Some directories may be empty. That's normal.
+
+## 9. Create a GitHub repository
+
+Now let's move to GitHub.
+
+Sign in to GitHub and create a new repository.
+
+For this tutorial, let's call it:
+
+```text
+myblog
+```
+
+You can choose any name you prefer.
+
+Make the repository public if you're using a GitHub plan that requires a public repository for free GitHub Pages hosting.
+
+Do not initialise the repository with a README, `.gitignore` or licence if you already have those files locally. We'll push our existing project into the new repository.
+
+Once the repository has been created, copy its HTTPS URL.
+
+It should look something like:
+
+```text
+https://github.com/YOUR_USERNAME/myblog.git
+```
+
+Return to your terminal.
+
+Make sure you're still inside your Hugo project directory:
+
+```bash
+cd ~/roout
+```
+
+Configure Git identity if you haven't already:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "YOUR_EMAIL"
+```
+
+Add the GitHub repository as the remote:
+
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/myblog.git
+```
+
+Check that it was added:
+
+```bash
+git remote -v
+```
+
+Now stage your project files:
+
+```bash
+git add .
+```
+
+Create your first commit:
+
+```bash
+git commit -m "Initial Hugo PaperMod website"
+```
+
+Rename the main branch to `main`:
+
+```bash
+git branch -M main
+```
+
+Push the project:
+
+```bash
+git push -u origin main
+```
+
+Your Hugo source project should now be available on GitHub.
+
+### A note about Git authentication
+
+GitHub no longer supports normal account passwords for Git operations over HTTPS.
+
+If Git requests a password, use an appropriate authentication method such as a personal access token or GitHub CLI authentication.
+
+You can also configure SSH authentication.
+
+Don't share authentication tokens or passwords in terminal screenshots or public repositories.
+
+## 10. Configure GitHub Pages
+
+We now have our source code on GitHub. The next task is to publish the generated website.
+
+Open your repository on GitHub.
+
+Navigate to:
+
+```text
+Settings → Pages
+```
+
+Under the Build and deployment section, locate Source.
+
+Change it to:
+
+```text
+GitHub Actions
+```
+
+This tells GitHub Pages that our website will be built and deployed through a GitHub Actions workflow.
+
+Why are we using GitHub Actions?
+
+We could generate the website locally and manually upload the files in `public/`.
+
+However, that would mean repeating the process every time we publish an article.
+
+GitHub Actions automates this.
+
+Whenever we push changes to the `main` branch, GitHub can automatically:
+
+1. Retrieve our repository.
+2. Install Hugo.
+3. Retrieve the PaperMod submodule.
+4. Build the website.
+5. Upload the generated files.
+6. Deploy the website to GitHub Pages.
+
+That's the workflow we're going to create.
+
+## 11. Create the GitHub Actions deployment workflow
+
+Return to your project directory.
+
+Create the workflow directory:
+
+```bash
+mkdir -p .github/workflows
+```
+
+Create the workflow file:
+
+```bash
+nano .github/workflows/hugo.yaml
+```
+
+Paste the following:
+
+```yaml
+name: Deploy Hugo site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      HUGO_VERSION: 0.173.2
+
+    steps:
+      - name: Install Hugo
+        run: |
+          wget -O "${RUNNER_TEMP}/hugo.tar.gz" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+
+          tar -xzf "${RUNNER_TEMP}/hugo.tar.gz" \
+            -C "${RUNNER_TEMP}" hugo
+
+          sudo install "${RUNNER_TEMP}/hugo" /usr/local/bin/hugo
+
+          hugo version
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Build with Hugo
+        env:
+          HUGO_ENVIRONMENT: production
+          HUGO_ENV: production
+        run: |
+          hugo \
+            --gc \
+            --minify \
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./public
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+Save and exit.
+
+### Why pin the versions?
+
+Notice that we've specified Hugo 0.173.2 and explicit major versions for the GitHub Actions.
+
+This is intentional.
+
+If we simply install the latest Hugo release every time the workflow runs, a future release could introduce a configuration or compatibility change that breaks a previously working website.
+
+Specifying the Hugo version makes our builds more predictable.
+
+The GitHub Actions references also specify versions rather than using an unpinned `latest` reference. For more stringent supply-chain security, production workflows can pin actions to their full commit SHAs and update those references deliberately.
+
+For a learning project, explicit version references provide a practical starting point.
+
+### Understanding the workflow
+
+Let's break down what we've just created.
+
+**Install Hugo**
+
+```yaml
+- name: Install Hugo
+```
+
+GitHub Actions runs our workflow on a temporary Ubuntu machine.
+
+That machine needs Hugo installed before it can build our website.
+
+We're downloading the extended Hugo release and installing the Hugo executable.
+
+**Checkout repository**
+
+```yaml
+uses: actions/checkout@v6
+with:
+  submodules: recursive
+```
+
+This retrieves our project from GitHub.
+
+The `submodules: recursive` setting is especially important.
+
+Remember that PaperMod is installed as a Git submodule. Without retrieving the submodule, the GitHub Actions runner may not have the theme files needed to build the website.
+
+This is one of the easiest things to overlook when deploying a Hugo site.
+
+**Configure GitHub Pages**
+
+```yaml
+uses: actions/configure-pages@v6
+```
+
+This prepares the GitHub Pages deployment environment and provides information about the website's publishing URL.
+
+**Build with Hugo**
+
+```yaml
+hugo \
+  --gc \
+  --minify \
+  --baseURL "${{ steps.pages.outputs.base_url }}/"
+```
+
+This is where Hugo generates the website.
+
+The flags mean:
+
+- `--gc`: Removes unused cache files.
+- `--minify`: Reduces the size of generated HTML, CSS and other supported files.
+- `--baseURL`: Sets the correct website URL for the deployment.
+
+Notice that we're obtaining the base URL from GitHub Pages rather than hardcoding it into the workflow.
+
+This is particularly useful because GitHub Pages supports both project websites and user websites.
+
+**Upload artifact**
+
+```yaml
+uses: actions/upload-pages-artifact@v4
+```
+
+This uploads the generated `public/` directory as a deployment artifact.
+
+**Deploy**
+
+```yaml
+uses: actions/deploy-pages@v4
+```
+
+This publishes the uploaded artifact to GitHub Pages.
+
+The build and deployment are separate jobs. The deployment job waits for the build job to finish successfully.
+
+## 12. Commit and push the workflow
+
+We've created a new file, but GitHub doesn't know about it yet.
+
+Stage the changes:
+
+```bash
+git add .
+```
+
+Commit:
+
+```bash
+git commit -m "Add GitHub Pages deployment workflow"
+```
+
+Push:
+
+```bash
+git push origin main
+```
+
+This push should trigger the workflow automatically.
+
+## 13. Monitor the GitHub Actions workflow
+
+Open your GitHub repository.
+
+Select:
+
+```text
+Actions
+```
+
+You should see a workflow called:
+
+```text
+Deploy Hugo site to GitHub Pages
+```
+
+Click it to inspect the execution.
+
+A successful deployment should show both jobs completing:
+
+- Build
+- Deploy
+
+The final status should be green.
+
+### What if the workflow stays at "Waiting for a runner to pick up this job"?
+
+I encountered this issue during the setup.
+
+GitHub Actions displayed:
+
+```text
+Waiting for a runner to pick up this job...
+```
+
+The workflow was not necessarily broken. GitHub had not yet assigned a runner to execute it.
+
+In my case, the repository was public, Actions was enabled, and other workflows had previously run successfully on the account. The job eventually started.
+
+If you encounter this:
+
+1. Check whether GitHub Actions is enabled for the repository.
+2. Confirm that the workflow is valid.
+3. Check whether GitHub is reporting an Actions service issue.
+4. Give the queued job some time.
+5. If it remains stuck, inspect the repository's Actions settings and GitHub's service status.
+
+Don't immediately rewrite a working workflow simply because a runner has not been assigned.
+
+## 14. Visit your live website
+
+Once the workflow succeeds, return to your repository.
+
+Navigate to:
+
+```text
+Settings → Pages
+```
+
+GitHub should display the published website address.
+
+For a project repository, it will usually look like:
+
+```text
+https://YOUR_USERNAME.github.io/YOUR_REPOSITORY/
+```
+
+Open the address.
+
+Congratulations! Your Hugo website is now live.
+
+You have successfully:
+
+- Installed Hugo.
+- Created a new website.
+- Installed PaperMod.
+- Configured the theme.
+- Written your first article.
+- Previewed the website locally.
+- Created a GitHub repository.
+- Configured GitHub Pages.
+- Automated deployment with GitHub Actions.
+
+## 15. Troubleshooting: When the local site works but the live site doesn't
+
+This deserves its own section because it's easy to assume that if something works locally, it should work online.
+
+That isn't always the case.
+
+Here are a few issues worth checking.
+
+### Problem 1: Your article appears locally but not on GitHub Pages
+
+This is one of the most common mistakes.
+
+Suppose you run:
+
+```bash
+hugo server -D
+```
+
+Your article appears correctly.
+
+You push the project to GitHub, the workflow succeeds, but the article doesn't appear on the live website.
+
+Check the article's front matter.
+
+You may have:
+
+```toml
+draft = true
+```
+
+Remember that the `-D` flag includes drafts during local development.
+
+The production build does not include drafts by default.
+
+To publish the article, change it to:
+
+```toml
+draft = false
+```
+
+Also check that its publication date isn't in the future.
+
+This was the issue I encountered while publishing my first article. The local preview displayed the content, but the production website didn't.
+
+The important lesson is that a successful build doesn't necessarily mean every article has been published. Hugo can successfully build a website while excluding draft content.
+
+### Problem 2: The website loads, but the theme or styling is missing
+
+Check that the GitHub Actions workflow retrieves the PaperMod submodule.
+
+Your checkout step should contain:
+
+```yaml
+with:
+  submodules: recursive
+```
+
+Also verify that the theme directory is named exactly:
+
+```text
+themes/PaperMod
+```
+
+And that your configuration says:
+
+```toml
+theme = "PaperMod"
+```
+
+### Problem 3: Your website works locally but links or assets are broken online
+
+Check your base URL.
+
+A project website has a different URL structure from a user website.
+
+For example:
+
+```text
+https://exampleuser.github.io/myblog/
+```
+
+The repository name is part of the URL.
+
+The workflow in this tutorial uses the URL supplied by GitHub Pages when building the site, which helps avoid common base URL mistakes.
+
+### Problem 4: Hugo reports a configuration error
+
+Check `hugo.toml`.
+
+Some common causes include:
+
+- Defining the same TOML section twice.
+- Leaving a configuration value incomplete.
+- Placing a root-level setting inside another section.
+- Using an obsolete configuration option.
+- Making a spelling or capitalisation mistake.
+
+When Hugo displays an error with a line number, start there.
+
+Also check your installed Hugo version against the version used by your deployment workflow.
+
+### Problem 5: The workflow succeeds, but the website still shows old content
+
+Check the latest workflow run.
+
+Make sure it corresponds to the commit containing your latest changes.
+
+Then verify that the deployment job completed successfully.
+
+Also confirm that GitHub Pages is configured to use GitHub Actions as its publishing source.
+
+A successful local build and a successful GitHub Actions build are separate things. Both need to be checked.
+
+## Conclusion
+
+Building a blog with Hugo and PaperMod is a good way to take control of your publishing platform without having to build a website from scratch.
+
+The combination is relatively simple:
+
+Hugo handles content generation, PaperMod handles presentation, Git tracks your work, and GitHub Actions automates deployment to GitHub Pages.
+
+Once the initial setup is complete, publishing becomes straightforward.
+
+You write an article in Markdown, mark it as ready for publication, commit your changes and push them to GitHub.
+
+GitHub Actions takes care of the rest.
+
+And perhaps that's the best part: you can concentrate on writing rather than maintaining the infrastructure behind your website.
+
+Happy writing!
