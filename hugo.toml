@@ -5,8 +5,6 @@ theme = "PaperMod"
 enableRobotsTXT = true
 
 [params]
-  description = "Practical notes on systems administration, infrastructure engineering, Linux, networking and automation."
-  author = 
   defaultTheme = "auto"
   ShowReadingTime = true
   ShowShareButtons = false
@@ -17,11 +15,11 @@ enableRobotsTXT = true
   TocOpen = false
 
 [params.homeInfoParams]
-  Title = "Practical Notes on Systems & Infrastructure"
+  Title = "Notes, Reflections & Ideas"
   Content = """
-  Welcome to Systems & Infrastructure Notes.
-  This is a collection of practical notes, lessons, experiments, and projects covering Linux, systems administration, infrastructure engineering, networking, virtualization, monitoring, and automation.
-  The goal is simple: learn by doing, document the process, and share what works.
+Welcome to Roout.
+A place for notes, reflections, essays and ideas on technology, work, faith, people and the things that shape how we understand the world.
+Some are lessons from practical experience; others are thoughts worth exploring, questions worth asking, and ideas worth sharing..
   """
 
 [menu]
@@ -31,14 +29,19 @@ enableRobotsTXT = true
     weight = 1
 
   [[menu.main]]
+    name = "Categories"
+    url = "/categories/"
+    weight = 2
+
+  [[menu.main]]
     name = "Posts"
     url = "/posts/"
-    weight = 2
+    weight = 3
 
   [[menu.main]]
     name = "About"
     url = "/about/"
-    weight = 3
+    weight = 4
 
 [markup]
   [markup.highlight]

@@ -1,0 +1,6 @@
+/* Reduce unnecessary homepage spacing */
+.first-entry.home-info {
+    min-height: auto;
+    margin-top: 24px;
+    margin-bottom: 24px;
+}
