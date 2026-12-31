@@ -32,6 +32,6 @@ in areas including:
 I use this space to document technical projects, share
 lessons learned and explore infrastructure engineering.
 
-## CONTACT
+## Contact
 
 [LinkedIn](https://www.linkedin.com/in/ifeanyi-asonye) | [GitHub](https://github.com/Iheaanyi) | [Email](mailto:asonyejude@gmail.com)
